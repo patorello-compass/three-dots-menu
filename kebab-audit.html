@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Kebab Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal UX audit, scanned by designers and PMs
+   IDEA a planning-office review sheet: one ruled matrix, verdicts in the margin
+   PICTURE the conformance matrix: 9 surfaces x 7 checks, pass / warn / fail marks
+   COLOUR stone ground, black ink, brick for failures, ochre for warnings, white panels
+   TYPE Schibsted Grotesk 800 for titles, 400/500 for text
+   LAYOUT title + answer across the top, matrix full width beneath; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#5d5750,#a79f95);--rule:light-dark(#cfcac2,#3a3530);--bad:light-dark(#c8371e,#ff6a4d);--warn:light-dark(#b07a00,#e8b13c);--ok:light-dark(#2d6a3e,#6fcf8a);--chip:light-dark(#f3f1ed,#2a2622)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.lede{font-size:18px;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.figs div{background:var(--panel);padding:14px 16px}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--ink);position:relative}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--bg);color:var(--ink);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.panel{background:var(--panel);border:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{font-size:13px;font-weight:500;color:var(--mute);border-bottom:2px solid var(--ink);white-space:nowrap}
+.matrix td.m{text-align:center;width:1%}
+.matrix td:first-child{min-width:12em}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--bad)}
+.dot.na{background:transparent;border:1.5px dashed var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:12px}
+.sev{display:inline-block;font-weight:700;font-size:13px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.s3{background:var(--bad);color:#fff}
+.s2{background:var(--warn);color:#141210}
+.s1{background:var(--chip);color:var(--ink);border:1px solid var(--rule)}
+.verdict{font-size:13px;color:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 2.5em;gap:12px;align-items:center;font-size:14px}
+.bar i{display:block;height:18px;background:var(--ink);border-radius:2px}
+.bar i.hot{background:var(--bad)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.items{display:flex;flex-wrap:wrap;gap:4px}
+.items span{font-size:12.5px;padding:2px 7px;border-radius:4px;background:var(--chip);border:1px solid var(--rule);white-space:nowrap}
+.items span.d{border-color:var(--bad);color:var(--bad)}
+.items span.x{text-decoration:line-through;opacity:.6}
+.rules{counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.rules div{background:var(--panel);padding:18px 20px}
+.rules h3::before{counter-increment:r;content:counter(r) ". ";color:var(--bad)}
+.rules p{font-size:15px;margin:0}
+code{font-size:13px;background:var(--chip);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--chip);border:1px solid var(--rule);padding:14px;font-size:13px;line-height:1.5;overflow-x:auto;margin:0}
+.copy{font:inherit;font-size:13px;padding:8px 14px;min-height:36px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:4px;cursor:pointer;margin-bottom:8px}
+.copy:focus-visible{outline:2px solid var(--bad);outline-offset:2px}
+.trade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:12px}
+.trade div{border-top:2px solid var(--ink);padding-top:10px}
+.trade p{font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .note{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bar{grid-template-columns:8em minmax(0,1fr) 2em}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>The "More" menu is always horizontal. Everything else about it is inconsistent.</h1>
+      <p class="lede">I checked 20 Agent pages on staging and found 9 surfaces with a More (⋯) button. Every one uses the same <code>ellipsisHorizontal</code> icon, and no page uses the vertical one. But the label, ARIA role, number of items, how delete is shown, and whether the button only appears on hover all change from page to page.</p>
+      <p class="note">Checked on staging.compass.com, Nov 25, 2026, at 1440px desktop width. I opened each menu without clicking any item. Business Tracker → Pipeline returned a loading error and wasn't checked.</p>
+    </div>
+    <div class="figs" aria-label="Key figures">
+      <div><b>9 / 9</b><span>horizontal (⋯)</span></div>
+      <div><b>0</b><span>vertical (⋮)</span></div>
+      <div><b>4</b><span>different screen-reader labels</span></div>
+      <div><b>2–10</b><span>items per menu</span></div>
+      <div><b>~270</b><span>⋯ buttons on the first page of each table</span></div>
+      <div><b>2</b><span>surfaces with no accessible name</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#matrix">Matrix</a><a href="#inventory">Inventory</a><a href="#orientation">Horizontal vs vertical</a><a href="#findings">Findings</a><a href="#rules">Proposed rules</a><a href="#fixes">Per-surface fixes</a><a href="#a11y">Accessibility spec</a>
+</nav>
+
+<section class="band" id="matrix">
+  <div class="wrap">
+    <h2>eSign, Marketing and Home tasks fail the most checks. CMA Hub comes closest to good.</h2>
+    <p>Each row is one surface and each column is one check from your tradeoff list. The severity column uses Nielsen's 0–4 scale.</p>
+    <div class="panel scroll">
+      <table class="matrix">
+        <thead><tr><th>Surface</th><th>Accessible name</th><th>Menu role</th><th>Item count</th><th>Delete treatment</th><th>Always visible</th><th>No duplicated primary</th><th>Frequent action exposed</th><th>Severity</th></tr></thead>
+        <tbody id="mx"></tbody>
+      </table>
+    </div>
+    <div class="legend"><span><i class="dot ok"></i> meets the guideline</span><span><i class="dot warn"></i> partial / risky</span><span><i class="dot bad"></i> fails</span><span><i class="dot na"></i> not applicable</span></div>
+  </div>
+</section>
+
+<section class="band dark" id="inventory">
+  <div class="wrap">
+    <h2>Inventory: where ⋯ appears and what's inside</h2>
+    <p class="note">Links open the staging page. Red chips are destructive actions. Crossed-out chips are disabled.</p>
+    <div class="panel scroll" style="color:var(--ink)">
+      <table class="stack">
+        <thead><tr><th>Surface</th><th>Context</th><th>Per page</th><th>Label (aria / title)</th><th>Menu items, in order</th></tr></thead>
+        <tbody id="inv"></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">These pages have no ⋯ in their rows: Collections and Documents (checkbox selection plus a bulk-action chevron), Tours, Saved Searches, Contact Groups, Deal Closer. The global sidebar also has a labeled "⋯ More" nav item that links to /app/more. That's navigation, not an action menu.</p>
+  </div>
+</section>
+
+<section class="band" id="orientation">
+  <div class="wrap two">
+    <div>
+      <h2>Horizontal is right for Compass. Keep it and write it down as the standard.</h2>
+      <p>You're right: every overflow trigger uses the horizontal ellipsis. The cx-icons sprite is the only source, and no page loads <code>ellipsisVertical</code>. That's a strength (heuristic 4, consistency and standards), so keep it.</p>
+      <p><b>Why horizontal fits here:</b> it reads as a continuation of a row of actions, which is how most of these surfaces are built (table rows, card footers). It matches web and iOS conventions, where Apple uses <code>ellipsis</code> / <code>ellipsis.circle</code>. And it's the same glyph as the global "More" nav item, so agents already know it.</p>
+      <p><b>When vertical would make sense:</b> mainly Material/Android app bars. Don't add it to the web app. If the Boreal mobile system uses ⋮ on Android, keep that difference inside the native app and don't let it leak into the web.</p>
+    </div>
+    <div>
+      <h3>Menu size per surface</h3>
+      <p class="note">Over 7 items is past the comfortable scan limit. eSign is at 10.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="findings" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Six problems, each tied to your tradeoffs</h2>
+    <div class="trade" id="tr"></div>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>Proposed rules for every ⋯ menu</h2>
+    <p>With this many competing actions, the fix isn't to remove the menu. It's to give it rules, so it stops being the default place for any action nobody prioritized.</p>
+    <div class="rules">
+      <div><h3>Earn the menu</h3><p>Use ⋯ only when there are 2 or more secondary actions. With 1, show a button. Cap it at 7 items. Past that, split into sections or move actions to a details page.</p></div>
+      <div><h3>Primary stays outside</h3><p>The most frequent action is visible, either as a row click or an inline button, and never appears again inside the menu. If analytics show one item gets more than 30% of menu opens, promote it.</p></div>
+      <div><h3>Fixed order, three groups</h3><p>1) Act on it (Edit, Rename, Snooze). 2) Copy, move or share (Make a copy, Move, Share, Add to Business Tracker). 3) A divider, then destructive actions in red, always last.</p></div>
+      <div><h3>Destructive actions get protection</h3><p>Delete, Archive and Void either ask for confirmation in a dialog that names the object, or run right away with a 5-second Undo toast. Disabled delete shows the reason, as Action Plans already does.</p></div>
+      <div><h3>Show only what's possible</h3><p>Filter items by object state, as eSign already does (Preparing rows show 4 items, Waiting for you rows show 10). Keep the order fixed across states so each action stays in the same relative position, and never repeat the visible button. Hide impossible actions, and disable with a reason only when the user would expect the action to be there.</p></div>
+      <div><h3>One vocabulary</h3><p>Pick one term and use it everywhere: <i>Make a copy</i> (not Copy or Duplicate), <i>Add to Business Tracker</i> (not "Add to tracker"), <i>Edit</i> (not "Edit details"). Copying a link is always <i>Copy link</i>.</p></div>
+      <div><h3>Visible on touch and keyboard</h3><p>Don't make ⋯ hover-only. If hover reveal is kept for visual calm, also reveal on <code>:focus-within</code> and always under <code>@media (hover:none)</code>.</p></div>
+      <div><h3>Named, sized, announced</h3><p>Every button gets <code>aria-label="More actions for {name}"</code>, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, and a 44×44 hit area even when the icon is 16px. Full spec below.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fixes" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Fixes for each surface, most severe first</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Surface</th><th>Severity</th><th>Problem</th><th>Recommendation</th><th>Heuristics</th></tr></thead>
+        <tbody id="fx"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="a11y">
+  <div class="wrap two">
+    <div>
+      <h2>One shared component fixes most of this at once</h2>
+      <p>Right now there are four accessible names ("More actions", "More Options" as a title only, "more", and none), two popup roles (<code>listbox</code> and none), and two sizes (34×24 and 50×32). Each 24px height only just meets WCAG 2.2's 24px minimum (2.5.8) and is well under the 44px touch guideline.</p>
+      <p>Rebuilding every surface on a single <code>OverflowMenu</code> component in the design system, with the props below, fixes names, roles, sizes, keyboard support and destructive styling in one place. That leaves only per-surface content decisions for each team.</p>
+      <p class="note">Relevant WCAG criteria: 4.1.2 Name, Role, Value · 2.1.1 Keyboard · 2.5.8 Target Size · 1.4.13 Content on Hover or Focus · 2.4.7 Focus Visible.</p>
+    </div>
+    <div>
+      <button class="copy" id="cp" type="button">Copy markup</button>
+      <pre id="code">&lt;button type="button"
+  class="overflow-trigger"            &lt;!-- 44×44 hit area, 16px glyph --&gt;
+  aria-label="More actions for 130 William St CMA"
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-controls="menu-cma-123"&gt;
+  &lt;svg aria-hidden="true"&gt;&lt;use href="#ellipsisHorizontal"/&gt;&lt;/svg&gt;
+&lt;/button&gt;
+
+&lt;ul role="menu" id="menu-cma-123"&gt;
+  &lt;li role="menuitem"&gt;Rename&lt;/li&gt;
+  &lt;li role="menuitem"&gt;Make a copy&lt;/li&gt;
+  &lt;li role="menuitem"&gt;Add to Business Tracker&lt;/li&gt;
+  &lt;li role="separator"&gt;&lt;/li&gt;
+  &lt;li role="menuitem" data-tone="destructive"&gt;Delete…&lt;/li&gt;
+&lt;/ul&gt;
+
+Keys: Enter/Space/↓ open + focus first item · ↑↓ move
+Home/End jump · Esc closes + returns focus to trigger
+Type-ahead on first letter · Tab closes menu</pre>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const S='https://staging.compass.com';
+const surfaces=[
+ {n:'eSign inbox',u:'/app/esign/inbox',ctx:'Table row, next to a visible Sign / Continue button. Shown: a Waiting for you row. Preparing rows show Continue · Save as Template · Activity · Delete',per:12,lab:'none',items:['Sign','View','Refresh Status','Resend','Revise','Duplicate','!Void','!Void and Duplicate','Save as Template','Activity'],m:['bad','bad','bad','bad','ok','bad','warn'],sev:3},
+ {n:'Marketing · Projects',u:'/app/marketing-center-home/projects',ctx:'Design card, top-right, hover-only',per:13,lab:'title "More actions"',items:['Move to folder','Edit','Make a copy','Add to tracker','Share','Rename','Preview','!Delete'],m:['warn','bad','bad','bad','bad','bad','ok'],sev:3},
+ {n:'Agent Home · My Tasks',u:'/app/home/',ctx:'Task card',per:4,lab:'"More actions"',items:['Edit details','!Delete','Snooze until ›','Tomorrow','3 days','1 week','Date…'],m:['warn','bad','warn','bad','ok','ok','bad'],sev:3},
+ {n:'Media Library',u:'/app/media-library/',ctx:'Media tile footer, next to Favorite',per:25,lab:'none',items:['Rename','Download','Copy link','!Delete'],m:['bad','bad','ok','warn','ok','ok','ok'],sev:2},
+ {n:'Timeline Templates',u:'/app/transaction-templates/timeline',ctx:'Table row',per:14,lab:'"More actions"',items:['Copy sharing link (view only)','Add to Business Tracker','Edit','Make a copy','Rename'],m:['warn','bad','ok','na','ok','ok','warn'],sev:2},
+ {n:'Email Templates',u:'/app/messages/templates',ctx:'Table row, Options column',per:25,lab:'title "More Options"',items:['Edit','Copy','Compose','~Delete'],m:['warn','bad','ok','ok','ok','ok','bad'],sev:2},
+ {n:'All Contacts',u:'/app/contacts/all',ctx:'Table row, Options column',per:100,lab:'title "More Options"',items:['Edit','Archive'],m:['warn','bad','warn','warn','ok','ok','ok'],sev:2},
+ {n:'Action Plans',u:'/app/contacts/action-plans',ctx:'Table row; Edit Template appears inline on hover only',per:59,lab:'title "More Options"',items:['Manage Enrollments','Share','Copy','~Delete (with reason)'],m:['warn','bad','ok','ok','ok','ok','warn'],sev:1},
+ {n:'CMA Hub',u:'/app/cma-home/',ctx:'CMA card summary',per:20,lab:'"more"',items:['Add to Business Tracker','Rename','Duplicate','!Delete'],m:['warn','bad','ok','ok','ok','ok','ok'],sev:1}
+];
+const sevTxt=['','1 Minor','2 Major','3 Severe'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=s=>`<a href="${S+s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`;
+document.getElementById('mx').innerHTML=surfaces.map(s=>`<tr><td>${link(s)}</td>${s.m.map(v=>`<td class="m"><i class="dot ${v}" title="${v}"></i></td>`).join('')}<td><span class="sev s${s.sev}">${sevTxt[s.sev]}</span></td></tr>`).join('');
+const chip=t=>t[0]==='!'?`<span class="d">${esc(t.slice(1))}</span>`:t[0]==='~'?`<span class="x">${esc(t.slice(1))}</span>`:`<span>${esc(t)}</span>`;
+document.getElementById('inv').innerHTML=surfaces.map(s=>`<tr><td>${link(s)}</td><td>${esc(s.ctx)}</td><td>${s.per}</td><td>${esc(s.lab)}</td><td><div class="items">${s.items.map(chip).join('')}</div></td></tr>`).join('');
+const cnt=s=>s.n.startsWith('Agent Home')?3:s.items.length;
+const max=10;
+document.getElementById('bars').innerHTML=[...surfaces].sort((a,b)=>cnt(b)-cnt(a)).map(s=>`<div class="bar"><span>${esc(s.n)}</span><i class="${cnt(s)>7?'hot':''}" style="width:${cnt(s)/max*100}%"></i><b>${cnt(s)}</b></div>`).join('')+'<p class="note">Home counts Snooze as one item with a submenu.</p>';
+const trade=[
+ ['Junk drawer','eSign holds 10 items with no grouping and also repeats Sign, which is already a visible button. Marketing holds 8 and repeats Edit and Preview from the hover overlay. Nobody is deciding what goes in these menus.'],
+ ['Risk with destructive actions','Void sits right under Duplicate in eSign and isn\'t styled differently. Delete on Home tasks is item 2 of 3, between Edit and Snooze. Media Library and Marketing show Delete in the same style as Rename.'],
+ ['Discoverability','Snooze is the most common thing you do with a task, and it\'s hidden in Home\'s ⋯. Compose, the reason an Email Template exists, is item 3 of 4. Edit Template on Action Plans only shows up on hover.'],
+ ['Accessibility','About 270 identical buttons named "More Options" or "More actions" with no object context. eSign and Media Library buttons have no name at all. Where a popup role is set, it\'s listbox, not menu.'],
+ ['Hover-only','Marketing design cards only render ⋯, Edit and the checkbox on hover. On a touch laptop or iPad, the actions don\'t exist until something is tapped.'],
+ ['A menu for too few actions','All Contacts shows a ⋯ column for just Edit and Archive, 100 times per page, while the page header already has a labeled "Actions ▾" menu.']
+];
+document.getElementById('tr').innerHTML=trade.map(t=>`<div><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
+const fixes=[
+ ['eSign inbox',3,'The menu already changes by status (good), but: Waiting for you rows have 10 ungrouped items, repeat Sign, and put an unstyled Void next to Duplicate. Preparing rows repeat Continue and show an unstyled Delete. Order changes between states (Activity is last in one, third in the other). No accessible name.','Keep the status-aware primary button and the status-based filtering. Remove whatever the visible button already does (Sign, Continue). Use one master order, then hide what a status can\'t do: View · Activity · Refresh status | Resend · Revise · Make a copy · Save as template | Delete or Void · Void and make a copy (red, after a divider, confirm with the envelope name). Add aria-label "More actions for {envelope}".','#4 #5 #8 · WCAG 4.1.2'],
+ ['Marketing · Projects',3,'Hover-only ⋯; Edit and Preview repeated; Delete unstyled; "Add to tracker" naming.','Show ⋯ on focus-within and on touch. Remove Edit and Preview from the menu since the overlay has them. Order: Rename · Make a copy · Move to folder · Share · Add to Business Tracker | Delete (red, with Undo, since Recently deleted already exists).','#4 #5 #7 · WCAG 1.4.13'],
+ ['Agent Home · My Tasks',3,'Delete in the middle; Snooze (frequent) buried two levels deep.','Add an inline Snooze button (clock icon) on the task card with the same quick picks. Menu becomes: Edit | Delete (red, last, with Undo toast).','#5 #6 #7'],
+ ['Media Library',2,'No accessible name; Delete not styled as destructive.','Add aria-label "More actions for {file name}". Add a divider before Delete and make it red. Since Download is a common action on media, consider showing it inline on hover/focus.','#5 · WCAG 4.1.2'],
+ ['Email Templates',2,'Compose (the core action) is buried; "Copy" is ambiguous.','Make Compose the row\'s primary action (inline button or row click). Menu becomes: Edit · Make a copy | Delete (keep the disabled state with a reason tooltip).','#2 #6 #7'],
+ ['Timeline Templates',2,'Edit is 3rd; "Copy sharing link" vs "Make a copy" clash.','Order: Edit · Rename · Make a copy | Copy link (view only) · Add to Business Tracker. Row double-click opens Edit, which is good. Make that visible with a hover affordance.','#4 #6'],
+ ['All Contacts',2,'A ⋯ column for 2 actions, 100× per page; title-only label.','Edit already happens on row click, so the menu is really just Archive. Either show an inline Archive icon with a tooltip on hover/focus, or keep ⋯ for table consistency and add useful items (Add to group, Assign agent, Log activity). Add a contextual aria-label either way.','#7 #8 · WCAG 4.1.2'],
+ ['Action Plans',1,'Edit Template is hover-only inline; title-only label.','Always show Edit Template (or make the title a link). The disabled Delete with a reason tooltip is the best pattern in the audit. Make it the standard.','#6 · WCAG 1.4.13'],
+ ['CMA Hub',1,'Lowercase "more" label; "Duplicate" wording; no haspopup.','Closest to good: short list, red Delete last. Just add the contextual label and menu role, and rename to "Make a copy".','#4 · WCAG 4.1.2']
+];
+document.getElementById('fx').innerHTML=fixes.map(f=>`<tr><td><b>${esc(f[0])}</b></td><td><span class="sev s${f[1]}">${sevTxt[f[1]]}</span></td><td>${esc(f[2])}</td><td>${esc(f[3])}</td><td class="verdict">${esc(f[4])}</td></tr>`).join('')+`<tr><td colspan="5" class="note">Heuristics (Nielsen): #2 Match with the real world · #4 Consistency and standards · #5 Error prevention · #6 Recognition rather than recall · #7 Flexibility and efficiency · #8 Aesthetic and minimalist design.</td></tr>`;
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);e.target.textContent='Copied';}catch(err){e.target.textContent='Select and copy manually';}setTimeout(()=>{e.target.textContent='Copy markup'},2000);});
+}
+</script>
+</body>
+</html>
